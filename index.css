@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+body { font-family: 'Inter', sans-serif; }
+
+/* Hide scrollbars for a cleaner look */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spin-slow 8s linear infinite; }
+
+/* Lightweight entrance animations (replacing the tailwindcss-animate classes used across the UI) */
+@keyframes sc-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sc-zoom-in { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+@keyframes sc-slide-up { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sc-slide-left { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.animate-in { animation-duration: .35s; animation-fill-mode: both; animation-timing-function: ease-out; animation-name: sc-fade-in; }
+.animate-in.zoom-in, .animate-in.zoom-in-95 { animation-name: sc-zoom-in; }
+.animate-in.slide-in-from-bottom-4 { animation-name: sc-slide-up; }
+.animate-in.slide-in-from-right { animation-name: sc-slide-left; }

@@ -1,0 +1,31 @@
+# Optional automatic deploy over FTP/FTPS (works with Hostinger, cPanel and most shared hosts).
+# Set these repository secrets first (Settings > Secrets and variables > Actions):
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, and optionally FTP_SERVER_DIR (default: /public_html/)
+# Then run it from the Actions tab ("Deploy" > Run workflow). api/config.local.php stays on the server untouched.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run package
+      - name: Upload to host
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: release/public_html/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/public_html/' }}
+          exclude: |
+            **/config.local.php

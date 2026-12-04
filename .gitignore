@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# SmartCanteen secrets and deploy bundles
+api/config.local.php
+.env
+.env.*
+release/
+*.zip

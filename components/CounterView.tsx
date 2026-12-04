@@ -1,16 +1,17 @@
 
 import React from 'react';
-import { ChefHat, Clock, Scan, MessageSquareText, CheckCircle2 } from 'lucide-react';
+import { ChefHat, Clock, Scan, XCircle, Banknote, CheckCircle2 } from 'lucide-react';
 import { Order } from '../types';
 import { PrepTimer } from './PrepTimer.tsx';
 
 interface CounterViewProps {
   orders: Order[];
-  updateStatus: (id: number, status: Order['status'], prepTime?: number) => void;
+  updateStatus: (id: number, status: Order['status'], prepTime?: number) => Promise<boolean>;
+  onCancel: (orderId: number) => void;
   onOpenScanner: (orderId: number) => void;
 }
 
-export const CounterView = ({ orders, updateStatus, onOpenScanner }: CounterViewProps) => {
+export const CounterView = ({ orders, updateStatus, onCancel, onOpenScanner }: CounterViewProps) => {
   const [selectedPrepTimes, setSelectedPrepTimes] = React.useState<Record<number, number>>({});
 
   return (
@@ -21,7 +22,7 @@ export const CounterView = ({ orders, updateStatus, onOpenScanner }: CounterView
             <ChefHat size={32} className="text-emerald-500" />
             <h2 className="text-4xl font-black tracking-tight">Kitchen Board</h2>
           </div>
-          <p className="text-slate-400 font-medium">Real-time order management with Twilio SMS Alerts.</p>
+          <p className="text-slate-400 font-medium">Live order board. Refreshes automatically every few seconds.</p>
         </div>
         <div className="flex gap-4">
           <div className="bg-white/10 px-6 py-4 rounded-3xl backdrop-blur-md border border-white/5">
@@ -52,6 +53,12 @@ export const CounterView = ({ orders, updateStatus, onOpenScanner }: CounterView
                     <p className="font-black text-sm tracking-tight">ID #{o.id}</p>
                     <span className="text-[10px] font-bold bg-white px-2 py-1 rounded-lg border border-slate-200">{o.slot}</span>
                   </div>
+                  <p className="text-[10px] font-bold text-slate-400 mb-2">{o.customerName} · {o.timestamp}</p>
+                  {o.paymentStatus === 'Success' ? (
+                    <p className="flex items-center gap-1 text-[9px] font-black uppercase text-emerald-600 mb-3"><CheckCircle2 size={10} /> Paid ₹{o.total}</p>
+                  ) : (
+                    <p className="flex items-center gap-1 text-[9px] font-black uppercase text-amber-600 mb-3"><Banknote size={10} /> Collect ₹{o.total} at pickup</p>
+                  )}
                   <ul className="mb-4 text-xs text-slate-500 space-y-1">
                     {o.items.map((it, i) => (
                       <li key={i} className="flex items-center gap-2">
@@ -108,10 +115,12 @@ export const CounterView = ({ orders, updateStatus, onOpenScanner }: CounterView
                       {section === 'Placed' ? 'Approve' : section === 'Approved' ? 'Cook' : section === 'Preparing' ? 'Done' : 'Scan to Collect'}
                     </button>
                     
-                    <div className="flex items-center justify-center gap-1.5 opacity-60">
-                      <MessageSquareText size={10} className="text-emerald-600" />
-                      <span className="text-[8px] font-black uppercase tracking-tighter text-slate-400">SMS Notification Armed</span>
-                    </div>
+                    <button
+                      onClick={() => { if (confirm(`Cancel order #${o.id}? Stock is restored and wallet payments are refunded.`)) onCancel(o.id); }}
+                      className="flex items-center justify-center gap-1.5 text-[9px] font-black uppercase tracking-widest text-slate-400 hover:text-rose-600 py-1"
+                    >
+                      <XCircle size={11} /> Cancel order
+                    </button>
                   </div>
                 </div>
               ))}
