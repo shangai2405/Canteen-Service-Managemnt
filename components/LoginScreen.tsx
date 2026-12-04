@@ -4,7 +4,7 @@ import { Utensils, ShieldCheck, Lock, User, Loader2, AlertCircle, Mail, Phone, A
 
 interface LoginScreenProps {
   onLogin: (username: string, password: string) => void;
-  onRegister: (data: { name: string, username: string, email: string, phone: string, password: string }) => void;
+  onRegister: (data: { name: string, username: string, email: string, phone: string, password: string }) => Promise<void>;
   isLoading: boolean;
   error?: string | null;
 }
@@ -21,8 +21,9 @@ export const LoginScreen = ({ onLogin, onRegister, isLoading, error: externalErr
   // Register State
   const [regData, setRegData] = useState({ name: '', username: '', email: '', phone: '', password: '' });
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isRegistering) {
       if (!regData.name || !regData.username || !regData.email || !regData.phone || !regData.password) {
@@ -33,8 +34,17 @@ export const LoginScreen = ({ onLogin, onRegister, isLoading, error: externalErr
         setError('Password must be at least 6 characters long.');
         return;
       }
-      onRegister(regData);
-      setIsSuccess(true);
+      setError(null);
+      setIsSubmitting(true);
+      try {
+        await onRegister(regData);
+        setIsSuccess(true);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Registration failed.');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
     } else {
       if (!username || !password) {
         setError('Please enter both username and password.');
@@ -84,7 +94,7 @@ export const LoginScreen = ({ onLogin, onRegister, isLoading, error: externalErr
         </div>
         
         <form onSubmit={handleSubmit} className="p-10 space-y-4">
-          {(error || externalError) && (
+          {(error || (!isRegistering && externalError)) && (
             <div className="flex items-center gap-3 p-4 bg-rose-50 border border-rose-100 rounded-2xl text-rose-600 text-[10px] font-black uppercase tracking-wider animate-in fade-in slide-in-from-top-2">
               <AlertCircle size={16} />
               <p>{error || externalError}</p>
@@ -138,8 +148,8 @@ export const LoginScreen = ({ onLogin, onRegister, isLoading, error: externalErr
             )}
           </div>
 
-          <button type="submit" disabled={isLoading} className="w-full bg-slate-900 text-white py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-black shadow-xl shadow-slate-900/10 transition-all active:scale-95 flex items-center justify-center gap-2">
-            {isLoading ? <Loader2 className="animate-spin" size={20} /> : (isRegistering ? 'Register Me' : 'Sign In')}
+          <button type="submit" disabled={isLoading || isSubmitting} className="w-full bg-slate-900 text-white py-4 rounded-2xl font-black uppercase tracking-widest hover:bg-black shadow-xl shadow-slate-900/10 transition-all active:scale-95 flex items-center justify-center gap-2">
+            {isLoading || isSubmitting ? <Loader2 className="animate-spin" size={20} /> : (isRegistering ? 'Register Me' : 'Sign In')}
           </button>
 
           <div className="pt-2 text-center">

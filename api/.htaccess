@@ -1,0 +1,4 @@
+# Block direct web access to library files and local config (Apache / LiteSpeed shared hosting).
+<FilesMatch "^(_.*|config\.local|config\.example)\.php$">
+  Require all denied
+</FilesMatch>
